@@ -22,10 +22,12 @@ df['y'] = df['location'].apply(lambda loc: loc[1] if isinstance(loc, list) else 
 df['team_name'] = df['team'].apply(lambda t: t['name'] if isinstance(t, dict) else None)
 df['type_name'] = df['type'].apply(lambda t: t['name'] if isinstance(t, dict) else None)
 
+
 # --- FILTER FOR RECOVERIES ---
+
 pafos_recoveries = df[
-    (df['team_name'] == 'Pafos FC') & 
-    (df['type_name'] == 'Ball Recovery')
+    (df['team_name'] == 'Pafos') & 
+    (df['type_name'] == 'Ball Recovery') #df['team_name'] == 'Ball Recovery'
 ].dropna(subset=['x', 'y'])
 
 # --- THE PITCH & MAP ---
@@ -36,5 +38,6 @@ fig.set_facecolor('#1a1a1a')
 # Plot the heatmap
 pitch.kdeplot(pafos_recoveries.x, pafos_recoveries.y, ax=ax, fill=True, levels=100, cmap='Reds', alpha=0.8)
 
-plt.title('Pafos FC: Ball Recovery Heatmap', color='white', size=20, pad=20)
+plt.title('Pafos: Ball Recovery Heatmap', color='white', size=20, pad=20)
+fig.savefig('pafos_recovery_heatmap.png', dpi=300, bbox_inches='tight', facecolor=fig.get_facecolor())
 plt.show()
