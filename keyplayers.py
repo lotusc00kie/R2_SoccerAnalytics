@@ -49,4 +49,6 @@ plt.xticks(rotation=45, ha='right')
 ax.set_ylim(0, max([s+f for s,f in zip(success_val, fail_val)]) * 1.15)
 plt.tight_layout()
 plt.subplots_adjust(bottom=0.32)
+plt.savefig("Pafos_ball_recoveries.png", dpi=300, bbox_inches='tight')
 plt.show()
+
