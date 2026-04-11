@@ -7,9 +7,7 @@ import matplotlib.colors as mcolors
 from matplotlib.patches import Arc, Rectangle, Circle
 from scipy.ndimage import gaussian_filter
 
-# =========================================================
-#  SETTINGS
-# =========================================================
+
 
 TEAM_KEYWORD = "pafos"
 
@@ -26,9 +24,7 @@ YBINS     = 200
 N_LEVELS  = 10
 MIN_LEVEL = 0.10
 
-# =========================================================
-#  OPPONENT ACTION TYPES
-# =========================================================
+#  Opponent Attack Types
 
 ACTIONS = [
     # ( type,      fill colour,  line colour  )
@@ -40,9 +36,8 @@ ACTIONS = [
 
 BG = "#0a0e17"
 
-# =========================================================
-#  HELPERS  (identical to file 1)
-# =========================================================
+#  Helpermethoden same as heatmap 1
+
 
 def is_pafos(name):
     return name is not None and TEAM_KEYWORD in str(name).lower()
@@ -107,9 +102,8 @@ def draw_pitch(ax):
     ax.set_aspect("equal")
     ax.axis("off")
 
-# =========================================================
-#  LOAD DATA  — opponent actions only
-# =========================================================
+#  Ld Data — opponent actions only
+
 
 print("Loading data...")
 files = find_event_files()
@@ -155,9 +149,7 @@ for a, _, _ in ACTIONS:
 if total == 0:
     raise ValueError("No opponent actions found.")
 
-# =========================================================
-#  BUILD GRIDS
-# =========================================================
+
 
 X  = np.linspace(0, 120, XBINS)
 Y  = np.linspace(0, 80,  YBINS)
@@ -169,9 +161,7 @@ for action, _, _ in ACTIONS:
     if g is not None:
         grids[action] = g
 
-# =========================================================
-#  FIGURE  — identical structure to file 1
-# =========================================================
+# Figiure has identical structure to defence heatmap 1
 
 fig = plt.figure(figsize=(18, 12), facecolor=BG)
 ax  = fig.add_axes([0.03, 0.14, 0.94, 0.80])
@@ -212,9 +202,7 @@ ax.set_title("Pafos FC  —  Opponent Attack Heatmap",
              color="white", fontsize=18, fontweight="bold",
              fontfamily="monospace", pad=16)
 
-# =========================================================
-#  LEGEND
-# =========================================================
+# Legend has identical structure to defence heatmap 1
 
 ax_leg = fig.add_axes([0.03, 0.01, 0.94, 0.11])
 ax_leg.set_xlim(0, 1)

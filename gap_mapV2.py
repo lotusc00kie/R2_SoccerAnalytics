@@ -85,7 +85,7 @@ def draw_pitch(ax):
     ax.set_aspect("equal")
     ax.axis("off")
 
-# ── load ─────────────────────────────────────────────────
+#load data 
 
 print("Loading...")
 files = find_event_files()
@@ -122,7 +122,7 @@ for path in files:
 
 print(f"  Matches: {n_matches}  |  Pafos def: {len(pafos_xy):,}  |  Opp atk: {len(opponent_xy):,}")
 
-# ── gap ──────────────────────────────────────────────────
+# gap map = attack density - defence density
 
 def_grid = build_density(pafos_xy,    n_matches)
 atk_grid = build_density(opponent_xy, n_matches)
@@ -132,7 +132,7 @@ X  = np.linspace(0, 120, XBINS)
 Y  = np.linspace(0, 80,  YBINS)
 XX, YY = np.meshgrid(X, Y)
 
-# ── colourmap ────────────────────────────────────────────
+# colourmap 
 
 n_pts = 512
 colors_list = []
@@ -150,7 +150,7 @@ for i in range(n_pts):
 
 cmap_custom = mcolors.ListedColormap(colors_list)
 
-# ── figure ───────────────────────────────────────────────
+
 
 fig   = plt.figure(figsize=(18, 12), facecolor=BG)
 ax    = fig.add_axes([0.03, 0.18, 0.86, 0.76])
@@ -195,19 +195,7 @@ ax.text(0.5, -0.04,
         transform=ax.transAxes, ha="center", va="top",
         color="#777799", fontsize=9.5, fontfamily="monospace")
 
-# Colourbar
-cb = ColorbarBase(ax_cb, cmap=cmap_custom,
-                  norm=mcolors.Normalize(vmin=-1, vmax=1),
-                  orientation="vertical")
-cb.set_ticks([-1, 0, 1])
-cb.set_ticklabels(["Over-\ndefended", "Balanced", "Hole"],
-                  fontfamily="monospace")
-cb.ax.tick_params(colors="white", labelsize=9, length=3)
-cb.outline.set_edgecolor("#2a2a3a")
-ax_cb.set_title("G(x,y)", color="#888888", fontsize=9,
-                pad=6, fontfamily="monospace")
-for lbl in cb.ax.get_yticklabels():
-    lbl.set_color("white")
+
 
 # Legend
 ax_leg = fig.add_axes([0.03, 0.01, 0.86, 0.14])

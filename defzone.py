@@ -7,9 +7,6 @@ import matplotlib.colors as mcolors
 from matplotlib.patches import Arc, Rectangle, Circle
 from scipy.ndimage import gaussian_filter
 
-# =========================================================
-#  SETTINGS
-# =========================================================
 
 TEAM_KEYWORD = "pafos"
 
@@ -26,10 +23,8 @@ YBINS     = 200
 N_LEVELS  = 10    # number of topo bands
 MIN_LEVEL = 0.10  # ignore noise below 10% of peak
 
-# =========================================================
-#  ACTION TYPES
-# =========================================================
 
+#Action Types
 ACTIONS = [
     # ( type,           fill colour,  line colour  )
     ("Pressure",     "#c0392b",    "#ff4444"),
@@ -40,10 +35,6 @@ ACTIONS = [
 ]
 
 BG = "#0a0e17"
-
-# =========================================================
-#  HELPERS
-# =========================================================
 
 def is_pafos(name):
     return name is not None and TEAM_KEYWORD in str(name).lower()
@@ -108,9 +99,8 @@ def draw_pitch(ax):
     ax.set_aspect("equal")
     ax.axis("off")
 
-# =========================================================
-#  LOAD DATA
-# =========================================================
+
+#Ld Data
 
 print("Loading data...")
 files = find_event_files()
@@ -154,9 +144,7 @@ for a, _, _ in ACTIONS:
 if total == 0:
     raise ValueError("No actions found.")
 
-# =========================================================
-#  BUILD GRIDS
-# =========================================================
+#Grids
 
 X  = np.linspace(0, 120, XBINS)
 Y  = np.linspace(0, 80,  YBINS)
@@ -168,9 +156,7 @@ for action, _, _ in ACTIONS:
     if g is not None:
         grids[action] = g
 
-# =========================================================
-#  FIGURE
-# =========================================================
+
 
 fig = plt.figure(figsize=(18, 12), facecolor=BG)
 ax  = fig.add_axes([0.03, 0.14, 0.94, 0.80])
@@ -188,7 +174,7 @@ for action, fill_col, line_col in ACTIONS:
     b = int(fill_col[5:7], 16) / 255
 
     # Filled bands — opacity ramps steeply from 0.30 → 0.92
-    # so even the outermost band is clearly visible
+    
     for i in range(len(levels) - 1):
         lo, hi = levels[i], levels[i + 1]
         alpha = 0.30 + 0.62 * (i / max(len(levels) - 2, 1))
@@ -214,9 +200,8 @@ ax.set_title("Pafos FC  —  Defensive Action Heatmap",
              color="white", fontsize=18, fontweight="bold",
              fontfamily="monospace", pad=16)
 
-# =========================================================
-#  LEGEND
-# =========================================================
+
+#legend
 
 ax_leg = fig.add_axes([0.03, 0.01, 0.94, 0.11])
 ax_leg.set_xlim(0, 1)
