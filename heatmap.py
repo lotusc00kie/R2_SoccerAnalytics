@@ -29,19 +29,18 @@ pafos_recoveries = df[
 ].dropna(subset=['x', 'y'])
 
 #pitch
-pitch = Pitch(pitch_type='statsbomb', pitch_color='#1a1a1a', line_color='#c7d5cc')
+pitch = Pitch(pitch_type='statsbomb', pitch_color='black', line_color='white')
 fig, ax = pitch.draw(figsize=(12, 8))
 fig.set_facecolor('#1a1a1a')
 
 from matplotlib.colors import LinearSegmentedColormap
 
 custom_map = LinearSegmentedColormap.from_list('custom', [
-    '#1a1a1a',    # background (coldest)
-    'red',     # low activity
-    'orange',        # medium activity
-    'white',     # high activity
-    'pink',       # very high
-    'purple'       # hottest zone
+    'black',    # background (coldest)
+    'darkred',     # low activity
+    'red',        # medium activity
+    'darkorange',     # high activity
+    'white',       # very high      # hottest zone
 ])
 
 #map
