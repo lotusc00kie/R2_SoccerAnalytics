@@ -21,20 +21,17 @@ for file in os.listdir(folder):
                     elif outcome == "Saved":
                         savedgoal.append(event["shot"]["end_location"])
 
-# --- Visualisation ---
 GL, GR, GH = 36, 44, 2.67
 
 fig, ax = plt.subplots(figsize=(10, 5))
 fig.patch.set_facecolor('white')
 ax.set_facecolor('white')
 
-# Net
 for y in np.arange(GL, GR + 0.4, 0.4):
     ax.plot([y, y], [0, GH], color='#dddddd', linewidth=0.5, zorder=1)
 for z in np.arange(0, GH + 0.3, 0.3):
     ax.plot([GL, GR], [z, z], color='#dddddd', linewidth=0.5, zorder=1)
 
-# Posts and crossbar (thick grey for 3D feel)
 post_w = 0.1
 ax.add_patch(patches.Rectangle((GL - post_w, 0), post_w, GH, facecolor='#cccccc', zorder=2))
 ax.add_patch(patches.Rectangle((GL - post_w, 0), post_w, GH, facecolor='white', linewidth=1.5, edgecolor='#999999', zorder=3))
@@ -42,10 +39,10 @@ ax.add_patch(patches.Rectangle((GR, 0), post_w, GH, facecolor='#cccccc', zorder=
 ax.add_patch(patches.Rectangle((GR, 0), post_w, GH, facecolor='white', linewidth=1.5, edgecolor='#999999', zorder=3))
 ax.add_patch(patches.Rectangle((GL - post_w, GH), GR - GL + post_w * 2, post_w, facecolor='white', linewidth=1.5, edgecolor='#999999', zorder=3))
 
-# Ground line
+
 ax.plot([GL - 1, GR + 1], [0, 0], color='black', linewidth=2, zorder=4)
 
-# Shots
+
 if savedgoal:
     sy = [loc[1] for loc in savedgoal]
     sz = [loc[2] if len(loc) > 2 else 0 for loc in savedgoal]
