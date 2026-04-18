@@ -28,7 +28,7 @@ MIN_LEVEL = 0.10  # ignore noise below 10% of peak
 ACTIONS = [
     # ( type,           fill colour,  line colour  )
     ("Pressure",     "#c0392b",    "#ff4444"),
-    ("Duel",         "#d35400",    "#ff9900"),
+    ("Duel",         "#f7bd03",    "#ffd404"),
     ("Clearance",    "#1a7a3c",    "#00e64d"),
     ("Block",        "#6c3483",    "#cc44ff"),
     ("Interception", "#1a5276",    "#00ccff"),

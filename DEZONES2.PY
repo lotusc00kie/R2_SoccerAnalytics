@@ -20,23 +20,33 @@ SEARCH_ROOTS = [
 
 OUTPUT_FILE = r"C:\Users\arush\OneDrive - ETH Zurich\SoccerAnalytics_PAFOS\pafos_v1_defence.png"
 
-SIGMA     = 2.5   # sharpness — lower = crisper peaks
+SIGMA     = 2.5
 XBINS     = 300
 YBINS     = 200
-N_LEVELS  = 10    # number of topo bands
-MIN_LEVEL = 0.10  # ignore noise below 10% of peak
+N_LEVELS  = 10
+MIN_LEVEL = 0.10
 
 # =========================================================
-#  ACTION TYPES
+#  ORIENTATION NOTE
+#  StatsBomb assigns coordinates per team per half.
+#  We normalise ALL Pafos events so that:
+#       x = 0   →  Pafos goal  (LEFT side of the map)
+#       x = 120 →  Opponent goal (RIGHT side of the map)
+#  If Pafos was attacking right-to-left in a given half,
+#  we flip those events: x_norm = 120 - x
+#  This is detected by checking each event's "period" and
+#  comparing the average x of all Pafos attacks that match.
+#  Simple heuristic: if more Pafos defensive actions in a
+#  match are in the right half (x > 60), that half was
+#  played in the wrong direction — flip it.
 # =========================================================
 
 ACTIONS = [
-    # ( type,           fill colour,  line colour  )
-    ("Pressure",     "#c0392b",    "#ff4444"),
-    ("Duel",         "#d35400",    "#ff9900"),
-    ("Clearance",    "#1a7a3c",    "#00e64d"),
-    ("Block",        "#6c3483",    "#cc44ff"),
-    ("Interception", "#1a5276",    "#00ccff"),
+    ("Pressure",     "#c0392b",  "#ff4444"),
+    ("Duel",         "#f7bd03",  "#ffd404"),
+    ("Clearance",    "#1a7a3c",  "#00e64d"),
+    ("Block",        "#6c3483",  "#cc44ff"),
+    ("Interception", "#1a5276",  "#00ccff"),
 ]
 
 BG = "#0a0e17"
@@ -67,6 +77,30 @@ def safe_load(path):
     except Exception:
         return None
 
+def normalise_direction(events_by_period):
+    """
+    For each period, check whether Pafos defensive actions
+    are concentrated in the left half (x < 60) or right half (x > 60).
+    Pafos defends their OWN goal, so their defensive actions
+    should cluster near x = 0 (left).
+    If the median x of defensive actions in a period > 60,
+    that period was recorded with flipped coordinates — flip them back.
+    Returns a flat list of (x, y) already normalised.
+    """
+    result = []
+    for period, pts in events_by_period.items():
+        if not pts:
+            continue
+        xs = [p[0] for p in pts]
+        median_x = np.median(xs)
+        # If median defensive x > 60, Pafos was defending right-to-left
+        # in StatsBomb coords — flip so their goal is always on the left
+        if median_x > 60:
+            result.extend([(120 - p[0], p[1]) for p in pts])
+        else:
+            result.extend(pts)
+    return result
+
 def build_density(xy, n_matches=1):
     if not xy:
         return None
@@ -85,25 +119,33 @@ def build_density(xy, n_matches=1):
     return h
 
 def draw_pitch(ax):
+    """Pitch with Pafos goal on the LEFT (x=0)."""
     ax.set_facecolor(BG)
     kw = dict(fill=False, ec="#e8e8e8", lw=1.6, alpha=1.0, zorder=50)
     ax.add_patch(Rectangle((0, 0), 120, 80, **kw))
     ax.plot([60, 60], [0, 80], color="#e8e8e8", lw=1.6, zorder=50)
     ax.add_patch(Circle((60, 40), 10, **kw))
     ax.add_patch(Circle((60, 40), 0.8, color="#e8e8e8", zorder=50))
+    # LEFT box = Pafos goal
     ax.add_patch(Rectangle((0,  18), 18, 44, **kw))
     ax.add_patch(Rectangle((0,  30),  6, 20, **kw))
     ax.add_patch(Rectangle((-2, 36),  2,  8, **kw))
     ax.add_patch(Circle((12, 40), 0.8, color="#e8e8e8", zorder=50))
     ax.add_patch(Arc((12, 40), 20, 20, angle=0, theta1=310, theta2=50,
                      ec="#e8e8e8", lw=1.6, zorder=50))
+    # RIGHT box = opponent goal
     ax.add_patch(Rectangle((102, 18), 18, 44, **kw))
     ax.add_patch(Rectangle((114, 30),  6, 20, **kw))
     ax.add_patch(Rectangle((120, 36),  2,  8, **kw))
     ax.add_patch(Circle((108, 40), 0.8, color="#e8e8e8", zorder=50))
     ax.add_patch(Arc((108, 40), 20, 20, angle=0, theta1=130, theta2=230,
                      ec="#e8e8e8", lw=1.6, zorder=50))
-    ax.set_xlim(-3, 123)
+    # Goal direction labels
+    ax.text(-2.5, 40, "←\nPafos\ngoal", color="#555577", fontsize=7,
+            ha="right", va="center", fontfamily="monospace", zorder=51)
+    ax.text(122.5, 40, "→\nOpp.\ngoal", color="#555577", fontsize=7,
+            ha="left", va="center", fontfamily="monospace", zorder=51)
+    ax.set_xlim(-8, 128)
     ax.set_ylim(-3, 83)
     ax.set_aspect("equal")
     ax.axis("off")
@@ -116,11 +158,13 @@ print("Loading data...")
 files = find_event_files()
 print(f"  {len(files)} files found")
 if not files:
-    raise FileNotFoundError("No event files found — check SEARCH_ROOTS.")
+    raise FileNotFoundError("No event files found.")
 
-type_xy   = {a[0]: [] for a in ACTIONS}
-n_matches = 0
-total     = 0
+# Collect per-period so we can detect and fix direction
+# { match_path: { period: [(x,y), ...] } }
+type_xy_raw = {a[0]: {} for a in ACTIONS}  # action → {match_id: {period: [pts]}}
+n_matches   = 0
+total       = 0
 
 for path in files:
     data = safe_load(path)
@@ -130,6 +174,8 @@ for path in files:
     if not any(is_pafos(t) for t in teams):
         continue
     n_matches += 1
+    match_id = os.path.basename(path)
+
     for event in data:
         if not isinstance(event, dict):
             continue
@@ -142,11 +188,23 @@ for path in files:
             continue
         if not (0 <= x <= 120 and 0 <= y <= 80):
             continue
-        team  = event.get("team", {}).get("name")
-        etype = event.get("type", {}).get("name")
-        if is_pafos(team) and etype in type_xy:
-            type_xy[etype].append((x, y))
+        team   = event.get("team", {}).get("name")
+        etype  = event.get("type", {}).get("name")
+        period = event.get("period", 1)
+
+        if is_pafos(team) and etype in type_xy_raw:
+            if match_id not in type_xy_raw[etype]:
+                type_xy_raw[etype][match_id] = {}
+            if period not in type_xy_raw[etype][match_id]:
+                type_xy_raw[etype][match_id][period] = []
+            type_xy_raw[etype][match_id][period].append((x, y))
             total += 1
+
+# Normalise direction per match per period
+type_xy = {a[0]: [] for a in ACTIONS}
+for action in type_xy_raw:
+    for match_id, periods in type_xy_raw[action].items():
+        type_xy[action].extend(normalise_direction(periods))
 
 print(f"  Matches : {n_matches}  |  Total : {total:,}")
 for a, _, _ in ACTIONS:
@@ -181,32 +239,22 @@ levels = np.linspace(MIN_LEVEL, 1.0, N_LEVELS + 1)
 for action, fill_col, line_col in ACTIONS:
     if action not in grids:
         continue
-    Z = grids[action]
-
-    r = int(fill_col[1:3], 16) / 255
+    Z   = grids[action]
+    r   = int(fill_col[1:3], 16) / 255
     g_c = int(fill_col[3:5], 16) / 255
-    b = int(fill_col[5:7], 16) / 255
+    b   = int(fill_col[5:7], 16) / 255
 
-    # Filled bands — opacity ramps steeply from 0.30 → 0.92
-    # so even the outermost band is clearly visible
     for i in range(len(levels) - 1):
         lo, hi = levels[i], levels[i + 1]
-        alpha = 0.30 + 0.62 * (i / max(len(levels) - 2, 1))
-        ax.contourf(XX, YY, Z,
-                    levels=[lo, hi],
-                    colors=[(r, g_c, b, alpha)],
-                    zorder=3 + i * 0.1)
+        alpha  = 0.30 + 0.62 * (i / max(len(levels) - 2, 1))
+        ax.contourf(XX, YY, Z, levels=[lo, hi],
+                    colors=[(r, g_c, b, alpha)], zorder=3 + i * 0.1)
 
-    # Contour lines — thin outer, thick bright inner
     lws   = np.linspace(0.5, 2.5, N_LEVELS)
     alphs = np.linspace(0.55, 1.0, N_LEVELS)
     for lv, lw, la in zip(levels[1:], lws, alphs):
-        ax.contour(XX, YY, Z,
-                   levels=[lv],
-                   colors=[line_col],
-                   linewidths=[lw],
-                   alpha=la,
-                   zorder=20)
+        ax.contour(XX, YY, Z, levels=[lv], colors=[line_col],
+                   linewidths=[lw], alpha=la, zorder=20)
 
 draw_pitch(ax)
 
@@ -243,7 +291,7 @@ for i, (action, fill_col, line_col) in enumerate(ACTIONS):
 
 fig.text(0.5, 0.001,
          f"StatsBomb  ·  {n_matches} matches  ·  {total:,} actions  "
-         f"·  Fill intensity + contour lines = action density",
+         f"·  Pafos goal = LEFT  ·  Fill intensity + contour lines = action density",
          ha="center", color="#333355", fontsize=8)
 
 os.makedirs(os.path.dirname(OUTPUT_FILE), exist_ok=True)

@@ -29,7 +29,7 @@ MIN_LEVEL = 0.10
 ACTIONS = [
     # ( type,      fill colour,  line colour  )
     ("Carry",    "#7b2d00",    "#ff6b35"),
-    ("Pass",     "#7a6200",    "#ffd166"),
+    ("Pass",     "#1a5276",    "#00ccff"),
     ("Dribble",  "#006644",    "#06d6a0"),
     ("Shot",     "#7a0022",    "#ef476f"),
 ]
