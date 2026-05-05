@@ -64,18 +64,15 @@ ax.set_aspect('equal')
 ax.legend(loc='upper right', fontsize=11)
 ax.set_title("Shots at Pafos' Goal: Goals vs Saved", fontsize=13, pad=10)
 
-# --- Divide goal into 3 equal sections ---
 width = GR - GL
 section = width / 3
 
 x1 = GL + section
 x2 = GL + 2 * section
 
-# vertical divider lines
 ax.plot([x1, x1], [0, GH], color='black', linewidth=1.2, linestyle='--', zorder=4)
 ax.plot([x2, x2], [0, GH], color='black', linewidth=1.2, linestyle='--', zorder=4)
 
-# --- Labels (goalkeeper perspective) ---
 label_y = GH + 0.15
 
 ax.text(GL + section/2, label_y, "Right", ha='center', fontsize=10)
