@@ -2,7 +2,7 @@ import json
 import os
 import matplotlib.pyplot as plt
 
-folder = r"C:\Users\jhaya\Desktop\ETH\FS26\Soccer Analytics\statsbomb"
+folder = #statsbomb
 
 all = {}
 success = {}
@@ -51,4 +51,3 @@ plt.tight_layout()
 plt.subplots_adjust(bottom=0.32)
 plt.savefig("Pafos_ball_recoveries.png", dpi=300, bbox_inches='tight')
 plt.show()
-
