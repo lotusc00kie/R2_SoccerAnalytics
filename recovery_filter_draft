@@ -1,0 +1,6 @@
+pafos_recoveries = df_sorted[
+    (df_sorted['team_name'] == 'Pafos') &
+    (df_sorted['type_name'] == 'Ball Recovery')
+].dropna(subset=['x', 'y'])
+
+print("Pafos ball recoveries:", len(pafos_recoveries))
