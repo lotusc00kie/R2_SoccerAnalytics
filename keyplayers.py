@@ -2,7 +2,7 @@ import json
 import os
 import matplotlib.pyplot as plt
 
-folder = #statsbomb
+folder = #statsbomb 
 
 all = {}
 success = {}
