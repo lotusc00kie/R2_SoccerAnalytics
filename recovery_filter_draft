@@ -1,6 +1,58 @@
-pafos_recoveries = df_sorted[
-    (df_sorted['team_name'] == 'Pafos') &
-    (df_sorted['type_name'] == 'Ball Recovery')
-].dropna(subset=['x', 'y'])
+import json
+import os
+import pandas as pd
 
-print("Pafos ball recoveries:", len(pafos_recoveries))
+folder_path = "/Users/victoriawippel/Documents/pafos_heatmap/league_phase"
+team_name = "Pafos"
+
+all_events = []
+
+for file in os.listdir(folder_path):
+    if not file.endswith(".json") or "lineup" in file.lower():
+        continue
+
+    with open(os.path.join(folder_path, file), encoding="utf-8") as f:
+        events = json.load(f)
+
+    for event in events:
+        event["source_file"] = file
+        all_events.append(event)
+
+df = pd.DataFrame(all_events)
+
+df["team_name"] = df["team"].apply(lambda x: x.get("name") if isinstance(x, dict) else None)
+df["type_name"] = df["type"].apply(lambda x: x.get("name") if isinstance(x, dict) else None)
+df["possession_team_name"] = df["possession_team"].apply(lambda x: x.get("name") if isinstance(x, dict) else None)
+df["failed_recovery"] = df["ball_recovery"].apply(
+    lambda x: x.get("recovery_failure", False) if isinstance(x, dict) else False
+)
+df["has_location"] = df["location"].apply(lambda x: isinstance(x, list) and len(x) >= 2)
+
+recoveries = df[
+    (df["team_name"] == team_name) &
+    (df["type_name"] == "Ball Recovery")
+].copy()
+
+raw = recoveries
+successful = recoveries[recoveries["failed_recovery"] == False]
+successful_possession = successful[successful["possession_team_name"] == team_name]
+successful_possession_location = successful_possession[successful_possession["has_location"]]
+
+print("\nRECOVERY COUNTS")
+print("Raw Ball Recovery events:", len(raw))
+print("Successful recoveries:", len(successful))
+print("Successful + possession_team is Pafos:", len(successful_possession))
+print("Successful + possession_team is Pafos + has location:", len(successful_possession_location))
+
+print("\nEvents excluded after successful filter:")
+excluded = successful[successful["possession_team_name"] != team_name][[
+    "source_file", "index", "team_name", "possession_team_name", "type_name", "failed_recovery"
+]]
+print(excluded.to_string(index=False))
+
+excluded.to_csv("recoveries_excluded_after_successful_filter.csv", index=False)
+successful_possession_location.to_csv("pafos_recoveries_final_331_check.csv", index=False)
+
+print("\nSaved:")
+print("recoveries_excluded_after_successful_filter.csv")
+print("pafos_recoveries_final_331_check.csv")
