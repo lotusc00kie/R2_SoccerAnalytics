@@ -2,7 +2,7 @@ import json
 import os
 import matplotlib.pyplot as plt
 
-folder = #statsbomb 
+folder = #statsbomb
 
 all = {}
 success = {}
@@ -13,7 +13,7 @@ for file in  os.listdir(folder):
         with open(os.path.join(folder, file), encoding="utf-8") as f:
             data = json.load(f)
             for event in data:
-                if "possession_team" in event and event["possession_team"]["name"] == "Pafos":
+                if event.get("team", {}).get("name") == "Pafos":
                     if event["type"]["name"] == "Ball Recovery":
                         player = event["player"]["name"]
                         if player not in all:
