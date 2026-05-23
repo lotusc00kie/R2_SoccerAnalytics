@@ -5,7 +5,6 @@ import matplotlib.patches as patches
 import numpy as np
 
 events_folder = #statsbomb
-
 opp_passes_to_recovery = []  # opponent passes that led to a Pafos recovery
 opp_passes_normal = []       # all other opponent passes
 
@@ -71,7 +70,7 @@ fig, axes = plt.subplots(1, 2, figsize=(20, 7), facecolor='#1a1a2e')
 titles = ["Opponent Passes → Led to Ball Recovery of Pafos",
           "Opponent Passes → Did NOT lead to Ball Recovery of Pafos"]
 datasets = [opp_passes_to_recovery, opp_passes_normal]
-colors = ['#ff4444', '#aaaaaa']
+colors = ["#f11616", "#0004fe"]
 
 for idx, ax in enumerate(axes):
     draw_pitch(ax)
