@@ -61,7 +61,7 @@ bins = list(range(0, 91, 5))
 
 datasets = [
     (bruno_success_time, bruno_fail_time, "Bruno"),
-    (pepe_success_time, pepe_fail_time, "Pepe")
+    (pepe_success_time, pepe_fail_time, "Pêpê")
 ]
 
 for idx, (success_times, fail_times, title) in enumerate(datasets):
