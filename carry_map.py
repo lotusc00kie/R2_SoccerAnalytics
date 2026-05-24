@@ -80,11 +80,11 @@ def draw_pitch(ax):
 
 # ---------------- COLORS ----------------
 outcome_colors = {
-    "Pass": "#4488ff",
+    "Pass": "#0216f9",
     "Shot": "#ff4444",
     "Dribble": "#ffdd00",
     "Pressure": "#ff8800",
-    "Dispossessed": "#ff0000",
+    "Dispossessed": "#ff00c8",
     "Miscontrol": "#aa0000",
     "Duel": "#ff6600",
     "Ball Recovery": "#00cc44",
